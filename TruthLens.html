@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruthLens — See the Truth Behind the Content</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       DESIGN TOKENS — Light & Dark
+    ══════════════════════════════════════════════════ */
+    :root {
+      --bg:           #f0f2f7;
+      --bg2:          #ffffff;
+      --bg3:          #e8eaf2;
+      --surface:      rgba(255,255,255,0.88);
+      --border:       rgba(0,0,0,0.08);
+      --text:         #0d0f1a;
+      --text2:        #4a4f6a;
+      --text3:        #8890b0;
+      --blue:         #2250f4;
+      --blue-light:   #dce5ff;
+      --purple:       #7c3aed;
+      --purple-light: #ede9fe;
+      --green:        #059669;
+      --green-light:  #d1fae5;
+      --yellow:       #d97706;
+      --yellow-light: #fef3c7;
+      --red:          #dc2626;
+      --red-light:    #fee2e2;
+      --shadow:       0 2px 20px rgba(0,0,0,0.06);
+      --shadow-lg:    0 8px 40px rgba(0,0,0,0.10);
+      --radius:       16px;
+      --ease:         cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:           #08090f;
+      --bg2:          #111320;
+      --bg3:          #1a1d2e;
+      --surface:      rgba(17,19,32,0.92);
+      --border:       rgba(255,255,255,0.08);
+      --text:         #f0f2fa;
+      --text2:        #9aa0c0;
+      --text3:        #4a5070;
+      --blue-light:   #1a2560;
+      --purple-light: #2d1b6b;
+      --green-light:  #0a3020;
+      --yellow-light: #3a2400;
+      --red-light:    #3a0a0a;
+      --shadow:       0 2px 20px rgba(0,0,0,0.40);
+      --shadow-lg:    0 8px 40px rgba(0,0,0,0.50);
+    }
+
+    /* ══════════════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button { font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    input, textarea { font-family: 'DM Sans', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ══════════════════════════════════════════════════
+       LAYOUT
+    ══════════════════════════════════════════════════ */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; width: 100%; }
+    .section    { padding: 80px 0; }
+    main { flex: 1; }
+
+    /* ══════════════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════════════ */
+    .navbar {
+      position: sticky; top: 0; z-index: 200;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      height: 64px;
+      display: flex; align-items: center;
+      padding: 0 24px;
+    }
+    .navbar-inner {
+      max-width: 1100px; margin: 0 auto; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+      color: var(--text); letter-spacing: -.5px; cursor: pointer;
+      background: none; border: none;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      color: var(--text2); background: none; border: none;
+      transition: all .2s var(--ease);
+    }
+    .nav-link:hover, .nav-link.active { background: var(--bg3); color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--bg3); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; transition: background .2s;
+    }
+    .theme-toggle:hover { background: var(--blue-light); }
+    .btn-nav {
+      padding: 7px 18px; background: var(--blue); color: #fff;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+      transition: all .2s var(--ease);
+    }
+    .btn-nav:hover { background: #1a3fd0; transform: translateY(-1px); }
+    /* hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 4px; }
+    .hamburger span { width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all .25s; display: block; }
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 4px;
+      position: absolute; top: 64px; left: 0; right: 0;
+      background: var(--bg2); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; z-index: 199;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu .nav-link { text-align: left; padding: 10px 14px; }
+
+    /* ══════════════════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════════════════ */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; background: var(--blue); color: #fff;
+      border: none; border-radius: 12px; font-size: 16px; font-weight: 600;
+      transition: all .2s var(--ease);
+    }
+    .btn-primary:hover { background: #1a3fd0; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,80,244,.3); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; background: var(--bg3); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-weight: 500;
+      transition: all .2s var(--ease);
+    }
+    .btn-secondary:hover { background: var(--bg2); transform: translateY(-2px); }
+    .btn-gradient {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 32px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+      transition: all .2s var(--ease);
+    }
+    .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,80,244,.35); }
+    .btn-gradient:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
+
+    /* ══════════════════════════════════════════════════
+       CARDS
+    ══════════════════════════════════════════════════ */
+    .card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      box-shadow: var(--shadow); transition: all .25s var(--ease);
+    }
+    .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+
+    /* ══════════════════════════════════════════════════
+       SECTION HEADERS
+    ══════════════════════════════════════════════════ */
+    .section-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; background: var(--purple-light); color: var(--purple);
+      border-radius: 100px; font-size: 12px; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase; margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px,4vw,40px); font-weight: 800;
+      letter-spacing: -1px; line-height: 1.15; margin-bottom: 12px;
+    }
+    .section-sub {
+      font-size: 16px; color: var(--text2);
+      max-width: 520px; font-weight: 300; line-height: 1.65;
+    }
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ══════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════ */
+    .hero {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 100px 24px 80px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34,80,244,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(124,58,237,.06) 0%, transparent 70%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; background: var(--blue-light); color: var(--blue);
+      border-radius: 100px; font-size: 13px; font-weight: 600;
+      margin-bottom: 28px; letter-spacing: .3px;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px,6vw,68px); font-weight: 800;
+      line-height: 1.05; letter-spacing: -2px; margin-bottom: 20px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: clamp(16px,2vw,19px); color: var(--text2);
+      max-width: 560px; margin: 0 auto 40px;
+      line-height: 1.65; font-weight: 300;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 48px; justify-content: center;
+      margin-top: 64px; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .stat-label { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+    /* ══════════════════════════════════════════════════
+       FEATURE CARDS
+    ══════════════════════════════════════════════════ */
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .feature-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc  { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+    /* ══════════════════════════════════════════════════
+       EXTENSION MOCK
+    ══════════════════════════════════════════════════ */
+    .ext-mock {
+      background: linear-gradient(135deg,#1e1b4b,#0f172a);
+      border-radius: 20px; padding: 40px; color: #fff;
+      position: relative; overflow: hidden;
+    }
+    .ext-mock::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .ext-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; background: rgba(255,255,255,.12);
+      color: rgba(255,255,255,.8); border-radius: 100px;
+      font-size: 12px; font-weight: 600; margin-bottom: 16px;
+    }
+    .ext-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .ext-sub { font-size: 15px; color: rgba(255,255,255,.6); margin-bottom: 28px; font-weight: 300; }
+    .ext-window {
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px; padding: 18px;
+      display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+    }
+    .ext-indicator {
+      width: 42px; height: 42px; border-radius: 12px; min-width: 42px;
+      background: rgba(5,150,105,.3); color: #34d399;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
+      font-family: 'Syne', sans-serif;
+    }
+    .ext-info-title { font-size: 14px; font-weight: 600; color: #fff; }
+    .ext-info-sub   { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 2px; }
+
+    /* ══════════════════════════════════════════════════
+       VERIFY TOOL
+    ══════════════════════════════════════════════════ */
+    .verify-wrapper {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 24px; box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .verify-tabs {
+      display: flex; border-bottom: 1px solid var(--border);
+      padding: 0 8px; gap: 4px;
+    }
+    .verify-tab {
+      padding: 16px 20px; font-size: 14px; font-weight: 600;
+      color: var(--text3); background: none; border: none;
+      border-bottom: 2px solid transparent;
+      transition: all .2s var(--ease);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .verify-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .verify-body { padding: 28px; }
+    .verify-textarea, .verify-input {
+      width: 100%; padding: 16px;
+      background: var(--bg3); border: 1px solid var(--border); border-radius: 12px;
+      font-size: 15px; color: var(--text); resize: vertical;
+      transition: all .2s var(--ease); outline: none;
+    }
+    .verify-textarea { min-height: 160px; }
+    .verify-input    { min-height: auto; resize: none; }
+    .verify-textarea:focus, .verify-input:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(34,80,244,.12);
+    }
+    .verify-textarea::placeholder, .verify-input::placeholder { color: var(--text3); }
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 12px;
+      padding: 48px 24px; text-align: center; cursor: pointer;
+      transition: all .2s var(--ease); background: var(--bg3);
+    }
+    .upload-zone:hover { border-color: var(--blue); background: var(--blue-light); }
+    .upload-icon { font-size: 40px; margin-bottom: 12px; }
+    .upload-text { color: var(--text2); font-size: 15px; }
+    .upload-text strong { color: var(--blue); }
+    .verify-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .demo-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .demo-pill {
+      padding: 6px 14px; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 100px; font-size: 12px; color: var(--text2);
+      transition: all .2s var(--ease);
+    }
+    .demo-pill:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+    .loading-wrap { margin-top: 16px; }
+    .loading-bar  { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+    .loading-fill {
+      height: 100%; width: 0;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      border-radius: 2px; transition: width .4s var(--ease);
+    }
+    .loading-text { text-align: center; color: var(--text3); font-size: 14px; margin-top: 10px; }
+
+    /* ══════════════════════════════════════════════════
+       HISTORY SIDEBAR
+    ══════════════════════════════════════════════════ */
+    .history-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px; background: var(--bg3); border-radius: 12px;
+      margin-bottom: 10px; transition: background .2s;
+    }
+    .history-item:hover { background: var(--blue-light); }
+    .history-type {
+      width: 36px; height: 36px; min-width: 36px; border-radius: 10px;
+      background: var(--bg2); display: flex; align-items: center;
+      justify-content: center; font-size: 16px;
+    }
+    .history-query { font-size: 14px; font-weight: 500; }
+    .history-time  { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    .history-status { margin-left: auto; }
+
+    /* ══════════════════════════════════════════════════
+       STATUS BADGES
+    ══════════════════════════════════════════════════ */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 100px;
+      font-size: 11px; font-weight: 800; letter-spacing: .8px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .badge-green  { background: var(--green);  color: #fff; }
+    .badge-yellow { background: var(--yellow); color: #fff; }
+    .badge-red    { background: var(--red);    color: #fff; }
+
+    /* ══════════════════════════════════════════════════
+       DASHBOARD / RESULTS
+    ══════════════════════════════════════════════════ */
+    .results-section { animation: fadeUp .4s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+    /* Score grid */
+    .score-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 16px; align-items: stretch;
+    }
+    .score-main {
+      background: var(--bg3); border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 8px; text-align: center;
+    }
+    .score-ring { position: relative; width: 100px; height: 100px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring-num {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    }
+    .score-label {
+      font-size: 11px; color: var(--text3); font-weight: 600;
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+    .status-card {
+      border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: center; gap: 6px;
+    }
+    .status-card.green  { background: var(--green-light); }
+    .status-card.yellow { background: var(--yellow-light); }
+    .status-card.red    { background: var(--red-light); }
+    .status-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-top: 10px; }
+    .status-sub   { font-size: 13px; color: var(--text2); }
+    /* Source rows */
+    .info-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { font-size: 13px; color: var(--text3); font-weight: 500; min-width: 140px; }
+    .info-val   { font-size: 14px; font-weight: 500; text-align: right; }
+    /* Flags */
+    .flag-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px; background: var(--bg3); border-radius: 10px;
+      font-size: 14px; color: var(--text2); line-height: 1.5; margin-bottom: 10px;
+    }
+    .flag-dot {
+      width: 8px; height: 8px; min-width: 8px; border-radius: 50%; margin-top: 5px;
+    }
+    .dot-green  { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red    { background: var(--red); }
+    /* Cross-refs */
+    .crossref-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px; background: var(--bg3); border-radius: 12px;
+      gap: 12px; margin-bottom: 10px;
+    }
+    .crossref-source {
+      font-size: 12px; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    .crossref-title { font-size: 14px; margin-top: 2px; }
+    .trust-chip {
+      padding: 4px 10px; background: var(--green-light); color: var(--green);
+      border-radius: 100px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .report-btn {
+      padding: 8px 18px; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text2);
+      transition: all .2s;
+    }
+    .report-btn:hover { color: var(--red); border-color: var(--red); background: var(--red-light); }
+    /* Empty dashboard */
+    .empty-state { text-align: center; padding: 80px 24px; }
+    .empty-icon  { font-size: 64px; margin-bottom: 16px; }
+
+    /* ══════════════════════════════════════════════════
+       ABOUT
+    ══════════════════════════════════════════════════ */
+    .avatar {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 14px;
+    }
+    .team-card { text-align: center; }
+
+    /* ══════════════════════════════════════════════════
+       CONTACT
+    ══════════════════════════════════════════════════ */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .contact-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-input {
+      padding: 14px 16px; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 12px; font-size: 15px; color: var(--text); outline: none;
+      transition: all .2s var(--ease); width: 100%;
+    }
+    .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(34,80,244,.12); }
+    .form-input::placeholder { color: var(--text3); }
+    .contact-icon-row {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+    }
+    .contact-icon {
+      width: 42px; height: 42px; min-width: 42px; border-radius: 12px;
+      background: var(--blue-light);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .contact-label { font-size: 12px; color: var(--text3); }
+    .contact-val   { font-size: 14px; font-weight: 500; margin-top: 1px; }
+
+    /* ══════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════ */
+    .footer {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      padding: 40px 24px;
+    }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-copy  { font-size: 13px; color: var(--text3); margin-top: 4px; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-link  {
+      font-size: 13px; color: var(--text3); background: none; border: none;
+      transition: color .2s;
+    }
+    .footer-link:hover { color: var(--blue); }
+
+    /* ══════════════════════════════════════════════════
+       PAGES (show/hide)
+    ══════════════════════════════════════════════════ */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ══════════════════════════════════════════════════
+       VERIFY LAYOUT
+    ══════════════════════════════════════════════════ */
+    .verify-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+
+    /* ══════════════════════════════════════════════════
+       TAB CONTENT
+    ══════════════════════════════════════════════════ */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ══════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .verify-layout { grid-template-columns: 1fr; }
+      .contact-grid  { grid-template-columns: 1fr; gap: 32px; }
+      .score-grid    { grid-template-columns: 1fr; }
+      .score-main    { }
+      .results-two   { grid-template-columns: 1fr !important; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .btn-nav   { display: none; }
+      .hamburger { display: flex; }
+      .hero { padding: 64px 24px 48px; }
+      .hero-stats { gap: 24px; }
+      .section { padding: 48px 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <button class="logo" onclick="showPage('home')">
+      <div class="logo-icon">🔍</div>
+      TruthLens
+    </button>
+
+    <div class="nav-links">
+      <button class="nav-link active" data-page="home"      onclick="showPage('home')">Home</button>
+      <button class="nav-link"        data-page="verify"    onclick="showPage('verify')">Verify</button>
+      <button class="nav-link"        data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-link"        data-page="about"     onclick="showPage('about')">About</button>
+      <button class="nav-link"        data-page="contact"   onclick="showPage('contact')">Contact</button>
+    </div>
+
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+      <button class="btn-nav" onclick="showPage('verify')">Verify Now</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobile()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="nav-link" onclick="showPage('home');    toggleMobile()">Home</button>
+  <button class="nav-link" onclick="showPage('verify');  toggleMobile()">Verify</button>
+  <button class="nav-link" onclick="showPage('dashboard');toggleMobile()">Dashboard</button>
+  <button class="nav-link" onclick="showPage('about');   toggleMobile()">About</button>
+  <button class="nav-link" onclick="showPage('contact'); toggleMobile()">Contact</button>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: HOME
+════════════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">🛡️ AI-Powered Fact Verification</div>
+      <h1>See the Truth<br><span>Behind the Content</span></h1>
+      <p>Fake news, deepfakes, and manipulated images spread faster than ever. TruthLens gives you the tools to verify what's real before you share, believe, or act on it.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('verify')">🔍 Verify Now</button>
+        <button class="btn-secondary" onclick="showPage('about')">Learn How It Works</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">2.4M+</div><div class="stat-label">Claims Verified</div></div>
+        <div class="stat"><div class="stat-num">98.3%</div><div class="stat-label">Detection Accuracy</div></div>
+        <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Trusted Sources</div></div>
+        <div class="stat"><div class="stat-num">&lt;2s</div><div class="stat-label">Analysis Time</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:48px">
+        <div class="section-label">⚡ Core Capabilities</div>
+        <div class="section-title">Everything you need to<br>verify digital content</div>
+        <div class="section-sub">One platform. Three content types. Dozens of detection signals working together in real time.</div>
+      </div>
+      <div class="card-grid">
+        <div class="card">
+          <div class="feature-icon" style="background:var(--blue-light);color:var(--blue)">🔍</div>
+          <div class="feature-title">Text &amp; News Verification</div>
+          <div class="feature-desc">Paste any article or claim. Our NLP engine cross-references 200+ trusted databases to detect misinformation instantly.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--purple-light);color:var(--purple)">🖼️</div>
+          <div class="feature-title">Image Manipulation Detection</div>
+          <div class="feature-desc">Upload images to detect pixel-level edits, deepfake faces, AI-generated art, and metadata inconsistencies.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--green-light);color:var(--green)">🎥</div>
+          <div class="feature-title">Deepfake Video Analysis</div>
+          <div class="feature-desc">Frame-by-frame analysis detects synthetic faces, voice cloning, and temporal inconsistencies in video content.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--yellow-light);color:var(--yellow)">🌐</div>
+          <div class="feature-title">Source Trust Scoring</div>
+          <div class="feature-desc">Every source gets a live trust score based on domain history, correction rate, ownership, and citation patterns.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--blue-light);color:var(--blue)">🔗</div>
+          <div class="feature-title">Cross-Reference Engine</div>
+          <div class="feature-desc">Instantly find how 50+ verified outlets have covered the same story, with side-by-side comparison.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--purple-light);color:var(--purple)">🧠</div>
+          <div class="feature-title">AI Explanation Layer</div>
+          <div class="feature-desc">Plain-language explanations of every flag: exactly what was detected and why it matters.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="container">
+      <div style="margin-bottom:48px">
+        <div class="section-label">📖 Process</div>
+        <div class="section-title">How TruthLens works</div>
+      </div>
+      <div class="card-grid">
+        <div class="card" style="position:relative;overflow:hidden">
+          <div style="font-size:48px;font-family:'Syne',sans-serif;font-weight:800;color:var(--border);position:absolute;top:12px;right:18px;line-height:1">01</div>
+          <div class="feature-title">Submit Content</div>
+          <div class="feature-desc">Paste text, upload an image or video, or enter a URL for any piece of content you want to verify.</div>
+        </div>
+        <div class="card" style="position:relative;overflow:hidden">
+          <div style="font-size:48px;font-family:'Syne',sans-serif;font-weight:800;color:var(--border);position:absolute;top:12px;right:18px;line-height:1">02</div>
+          <div class="feature-title">Multi-Layer Analysis</div>
+          <div class="feature-desc">Our AI runs NLP, pixel analysis, metadata checks, and source verification simultaneously in under 2 seconds.</div>
+        </div>
+        <div class="card" style="position:relative;overflow:hidden">
+          <div style="font-size:48px;font-family:'Syne',sans-serif;font-weight:800;color:var(--border);position:absolute;top:12px;right:18px;line-height:1">03</div>
+          <div class="feature-title">Get Your Report</div>
+          <div class="feature-desc">Receive a credibility score, detailed flags, source trust rating, and cross-references from verified outlets.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Extension CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="ext-mock">
+        <div class="ext-badge">🧩 Coming Soon</div>
+        <div class="ext-title">TruthLens Browser Extension</div>
+        <div class="ext-sub">Verify content inline as you browse — without leaving the page.</div>
+        <div class="ext-window">
+          <div class="ext-indicator">✓</div>
+          <div>
+            <div class="ext-info-title">reuters.com — Credibility Score: 97%</div>
+            <div class="ext-info-sub">Verified · No manipulation detected · 12 cross-references found</div>
+          </div>
+        </div>
+        <button class="btn-primary">Join the Waitlist →</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-home -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: VERIFY
+════════════════════════════════════════════════════════════ -->
+<div id="page-verify" class="page">
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:32px">
+        <div class="section-label">🔍 Verification Tool</div>
+        <div class="section-title">Verify Content</div>
+        <div class="section-sub">Submit any content and receive an AI-powered credibility analysis in seconds.</div>
+      </div>
+
+      <div class="verify-layout">
+        <!-- Main tool -->
+        <div>
+          <div class="verify-wrapper">
+            <!-- Input tabs -->
+            <div class="verify-tabs">
+              <button class="verify-tab active" onclick="switchTab('text',this)">📝 Text / Article</button>
+              <button class="verify-tab"        onclick="switchTab('image',this)">🖼️ Image</button>
+              <button class="verify-tab"        onclick="switchTab('url',this)">🔗 URL</button>
+            </div>
+            <div class="verify-body">
+              <!-- Text tab -->
+              <div id="tab-text" class="tab-content active">
+                <textarea id="inputText" class="verify-textarea"
+                  placeholder="Paste a news article, social media post, headline, or any claim you want to verify…" rows="7"></textarea>
+              </div>
+              <!-- Image tab -->
+              <div id="tab-image" class="tab-content">
+                <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                  <input type="file" id="fileInput" accept="image/*,video/*" style="display:none" onchange="fileChosen(this)">
+                  <div class="upload-icon" id="uploadIcon">📂</div>
+                  <div class="upload-text" id="uploadText"><strong>Click to upload</strong> or drag &amp; drop<br>JPG, PNG, MP4 up to 50MB</div>
+                </div>
+              </div>
+              <!-- URL tab -->
+              <div id="tab-url" class="tab-content">
+                <input type="url" id="inputUrl" class="verify-input form-input"
+                  placeholder="https://example.com/article-to-verify" style="margin:0">
+              </div>
+
+              <!-- Loading bar (hidden until analysis) -->
+              <div class="loading-wrap" id="loadingWrap" style="display:none">
+                <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+                <div class="loading-text" id="loadingText">Initialising…</div>
+              </div>
+
+              <!-- Footer row -->
+              <div class="verify-footer">
+                <div>
+                  <div style="font-size:13px;color:var(--text3);margin-bottom:6px">Try a demo:</div>
+                  <div class="demo-pills">
+                    <button class="demo-pill" onclick="runDemo('fake')">🔴 Fake news sample</button>
+                    <button class="demo-pill" onclick="runDemo('suspicious')">🟡 Suspicious claim</button>
+                    <button class="demo-pill" onclick="runDemo('real')">🟢 Verified article</button>
+                  </div>
+                </div>
+                <button class="btn-gradient" id="analyzeBtn" onclick="startAnalysis()">🔍 Analyze</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar: recent history -->
+        <div>
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:16px">🕒 Recent Checks</div>
+            <div class="history-item">
+              <div class="history-type">📝</div>
+              <div><div class="history-query">Viral COVID variant claim</div><div class="history-time">2 min ago</div></div>
+              <div class="history-status"><span class="badge badge-red">✕ FAKE</span></div>
+            </div>
+            <div class="history-item">
+              <div class="history-type">🖼️</div>
+              <div><div class="history-query">Flood photo from Twitter</div><div class="history-time">14 min ago</div></div>
+              <div class="history-status"><span class="badge badge-yellow">⚠ SUSPICIOUS</span></div>
+            </div>
+            <div class="history-item">
+              <div class="history-type">📝</div>
+              <div><div class="history-query">AP: Election results certified</div><div class="history-time">1 hr ago</div></div>
+              <div class="history-status"><span class="badge badge-green">✓ REAL</span></div>
+            </div>
+            <div class="history-item">
+              <div class="history-type">🔗</div>
+              <div><div class="history-query">breakingnews247.net article</div><div class="history-time">3 hr ago</div></div>
+              <div class="history-status"><span class="badge badge-red">✕ FAKE</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /page-verify -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: DASHBOARD
+════════════════════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- Empty state (shown before first analysis) -->
+  <div id="dashEmpty" class="section">
+    <div class="container">
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <div class="section-title">No Results Yet</div>
+        <p style="color:var(--text2);margin:12px auto 32px;max-width:400px">Run an analysis first to see your credibility dashboard.</p>
+        <button class="btn-primary" onclick="showPage('verify')">🔍 Verify Content</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results (shown after analysis) -->
+  <div id="dashResults" style="display:none">
+    <section class="section">
+      <div class="container">
+        <div class="results-section">
+
+          <!-- Header -->
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px">
+            <div>
+              <div class="section-label">📊 Analysis Report</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px">Credibility Dashboard</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="report-btn">⚑ Report Content</button>
+              <button class="btn-gradient" onclick="showPage('verify')" style="padding:8px 20px;font-size:13px">+ New Check</button>
+            </div>
+          </div>
+
+          <!-- Assessment card -->
+          <div class="card" style="margin-bottom:20px">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:20px">Overall Assessment</div>
+            <div class="score-grid" id="scoreGrid">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Two-col details -->
+          <div class="results-two" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+            <div class="card">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">🌐 Source Details</div>
+              <div class="divider"></div>
+              <div id="sourceDetails"><!-- filled by JS --></div>
+            </div>
+            <div class="card">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">🧠 AI Explanation</div>
+              <div class="divider"></div>
+              <div id="flagsList"><!-- filled by JS --></div>
+            </div>
+          </div>
+
+          <!-- Cross-references -->
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">🔗 Cross-Reference Results</div>
+            <div style="font-size:13px;color:var(--text3);margin:4px 0 16px">Similar coverage from verified sources</div>
+            <div id="crossRefs"><!-- filled by JS --></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+</div><!-- /page-dashboard -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: ABOUT
+════════════════════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <section class="section">
+    <div class="container">
+
+      <div style="max-width:680px;margin-bottom:64px">
+        <div class="section-label">👁️ About TruthLens</div>
+        <div class="section-title">We built TruthLens because truth shouldn't be hard to find.</div>
+        <div class="section-sub">Misinformation costs lives. In 2020, vaccine misinformation delayed public health responses. In 2022, deepfake videos triggered stock crashes. In 2024, AI-generated political content reached 200M+ people before corrections. TruthLens exists to flip that script.</div>
+      </div>
+
+      <div class="card-grid" style="margin-bottom:64px">
+        <div class="card">
+          <div class="feature-icon" style="background:var(--blue-light);color:var(--blue)">🎯</div>
+          <div class="feature-title">Mission</div>
+          <div class="feature-desc">Make truth verification as easy as sharing content — instant, accessible, and trustworthy.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--purple-light);color:var(--purple)">🔬</div>
+          <div class="feature-title">Technology</div>
+          <div class="feature-desc">We combine NLP, computer vision, provenance tracking, and a constantly-updated trust database.</div>
+        </div>
+        <div class="card">
+          <div class="feature-icon" style="background:var(--green-light);color:var(--green)">🤝</div>
+          <div class="feature-title">Partnerships</div>
+          <div class="feature-desc">Built with access to Reuters, AP, Snopes, PolitiFact, and academic fact-checking networks.</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="font-size:28px;margin-bottom:32px">The Team</div>
+      <div class="card-grid">
+        <div class="card team-card">
+          <div class="avatar">👩‍💻</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Aisha Rahman</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px">AI Research Lead</div>
+        </div>
+        <div class="card team-card">
+          <div class="avatar">👨‍🎨</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Dev Patel</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px">UX &amp; Frontend</div>
+        </div>
+        <div class="card team-card">
+          <div class="avatar">🧑‍🔬</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Marco Silva</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px">NLP Engineer</div>
+        </div>
+        <div class="card team-card">
+          <div class="avatar">👩‍📊</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px">Priya Nair</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:4px">Data &amp; Trust Systems</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div><!-- /page-about -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: CONTACT
+════════════════════════════════════════════════════════════ -->
+<div id="page-contact" class="page">
+  <section class="section">
+    <div class="container">
+      <div class="contact-grid">
+
+        <!-- Info -->
+        <div>
+          <div class="section-label">✉️ Contact</div>
+          <div class="section-title">Get in touch</div>
+          <p style="color:var(--text2);font-weight:300;line-height:1.65;margin-bottom:32px">Questions, partnerships, press inquiries, or just want to say hi — we'd love to hear from you.</p>
+          <div class="contact-icon-row">
+            <div class="contact-icon">📧</div>
+            <div><div class="contact-label">Email</div><div class="contact-val">hello@truthlens.ai</div></div>
+          </div>
+          <div class="contact-icon-row">
+            <div class="contact-icon">🐦</div>
+            <div><div class="contact-label">Twitter / X</div><div class="contact-val">@TruthLensAI</div></div>
+          </div>
+          <div class="contact-icon-row">
+            <div class="contact-icon">💼</div>
+            <div><div class="contact-label">LinkedIn</div><div class="contact-val">linkedin.com/company/truthlens</div></div>
+          </div>
+          <div class="contact-icon-row">
+            <div class="contact-icon">📍</div>
+            <div><div class="contact-label">Based in</div><div class="contact-val">San Francisco, CA</div></div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="card">
+          <div id="contactForm">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:16px">Send a Message</div>
+            <div class="contact-form">
+              <input class="form-input" type="text"  placeholder="Your name">
+              <input class="form-input" type="email" placeholder="Email address">
+              <input class="form-input" type="text"  placeholder="Subject">
+              <textarea class="form-input" rows="5"  placeholder="Your message…" style="resize:vertical"></textarea>
+              <button class="btn-gradient" style="align-self:flex-start" onclick="sendMessage()">Send Message →</button>
+            </div>
+          </div>
+          <div id="contactSuccess" style="display:none;text-align:center;padding:40px 0">
+            <div style="font-size:48px;margin-bottom:16px">✅</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;margin-bottom:8px">Message Sent!</div>
+            <div style="font-size:13px;color:var(--text3)">We'll get back to you within 24 hours.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div><!-- /page-contact -->
+
+</main><!-- /main -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <button class="logo" onclick="showPage('home')" style="margin-bottom:6px">
+        <div class="logo-icon">🔍</div>
+        TruthLens
+      </button>
+      <div class="footer-copy">© 2025 TruthLens AI · All rights reserved</div>
+    </div>
+    <div class="footer-links">
+      <button class="footer-link">Privacy Policy</button>
+      <button class="footer-link">Terms of Use</button>
+      <button class="footer-link">API Docs</button>
+      <button class="footer-link">Blog</button>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+  /* ─── DEMO DATA ─────────────────────────────────────────── */
+  const DEMO_RESULTS = {
+    fake: {
+      score: 12, color: 'red', status: 'FAKE', statusIcon: '✕',
+      trustRating: 'Unverified',
+      statusDesc: 'High probability of misinformation',
+      source: 'Unknown Blog / No Byline',
+      domainScore: 8,
+      reliability: 'No prior record — domain registered 3 days ago',
+      flags: [
+        'Emotional language designed to trigger outrage',
+        'No verifiable author or publication date',
+        'Reverse image search: photo taken in 2017, unrelated event',
+        'Domain flagged in 4 misinformation databases',
+        'Zero cross-references from credible outlets',
+      ],
+      refs: [
+        { src: 'Reuters Fact Check', title: 'No evidence supports this claim — debunked', trust: 98 },
+        { src: 'AP News',            title: 'Experts call viral post misleading',          trust: 97 },
+        { src: 'Snopes',             title: 'FALSE: Claim lacks any factual basis',        trust: 94 },
+      ],
+    },
+    suspicious: {
+      score: 51, color: 'yellow', status: 'SUSPICIOUS', statusIcon: '⚠',
+      trustRating: 'Uncertain',
+      statusDesc: 'Proceed with caution',
+      source: 'Mid-tier news aggregator',
+      domainScore: 54,
+      reliability: '6 corrections in past 12 months',
+      flags: [
+        'Headline is more extreme than body content',
+        'Single anonymous source cited',
+        'Metadata inconsistencies detected in attached image',
+        'Similar claims disputed by 2 credible outlets',
+      ],
+      refs: [
+        { src: 'BBC Verify',  title: 'Partial claim: context missing from viral version', trust: 96 },
+        { src: 'PolitiFact', title: 'Mostly False — key facts omitted',                   trust: 93 },
+      ],
+    },
+    real: {
+      score: 91, color: 'green', status: 'REAL', statusIcon: '✓',
+      trustRating: 'Highly Credible',
+      statusDesc: 'Content appears authentic',
+      source: 'Associated Press',
+      domainScore: 97,
+      reliability: 'Established 1846 — industry standard for accuracy',
+      flags: [
+        'Multiple named sources with verifiable credentials',
+        'Image metadata consistent — no signs of manipulation',
+        'Cross-referenced by 7 independent newsrooms',
+        'Story updated with corrections policy',
+      ],
+      refs: [
+        { src: 'Reuters',  title: 'Confirms: same story corroborated independently', trust: 98 },
+        { src: 'NPR',      title: 'Experts back key claims in report',                trust: 95 },
+        { src: 'Guardian', title: 'Analysis supports findings',                       trust: 93 },
+      ],
+    },
+  };
+
+  /* ─── DARK MODE ─────────────────────────────────────────── */
+  let isDark = false;
+  function toggleTheme() {
+    isDark = !isDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+  }
+
+  /* ─── MOBILE MENU ───────────────────────────────────────── */
+  function toggleMobile() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  /* ─── PAGE NAVIGATION ───────────────────────────────────── */
+  function showPage(id) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Show target
+    document.getElementById('page-' + id).classList.add('active');
+    // Update nav links
+    document.querySelectorAll('.nav-link[data-page]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.page === id);
+    });
+    // Scroll top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ─── VERIFY TABS ───────────────────────────────────────── */
+  function switchTab(id, btn) {
+    document.querySelectorAll('.verify-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  /* ─── FILE UPLOAD FEEDBACK ──────────────────────────────── */
+  function fileChosen(input) {
+    if (input.files[0]) {
+      document.getElementById('uploadIcon').textContent = '✅';
+      document.getElementById('uploadText').innerHTML = '<strong>' + input.files[0].name + '</strong> ready to analyze';
+    }
+  }
+
+  /* ─── ANALYSIS SIMULATION ───────────────────────────────── */
+  let demoType = null; // set by demo pills
+
+  function runDemo(type) {
+    demoType = type;
+    startAnalysis();
+  }
+
+  const STEPS = [
+    'Fetching content metadata…',
+    'Running NLP analysis…',
+    'Cross-referencing databases…',
+    'Scoring credibility…',
+    'Generating report…',
+  ];
+
+  function startAnalysis() {
+    const btn  = document.getElementById('analyzeBtn');
+    const wrap = document.getElementById('loadingWrap');
+    const fill = document.getElementById('loadingFill');
+    const txt  = document.getElementById('loadingText');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Analyzing…';
+    wrap.style.display = 'block';
+    fill.style.width = '0%';
+
+    let step = 0;
+    const total = STEPS.length;
+
+    // Determine result type
+    let type = demoType;
+    if (!type) {
+      const input = (document.getElementById('inputText').value +
+                     document.getElementById('inputUrl').value).toLowerCase();
+      if (input.includes('fake') || input.includes('false')) type = 'fake';
+      else if (input.includes('real') || input.includes('true') || input.includes('verified')) type = 'real';
+      else type = 'suspicious';
+    }
+
+    function nextStep() {
+      if (step < total) {
+        txt.textContent = STEPS[step];
+        fill.style.width = ((step + 1) / total * 100) + '%';
+        step++;
+        setTimeout(nextStep, 450);
+      } else {
+        // Done
+        btn.disabled = false;
+        btn.textContent = '🔍 Analyze';
+        wrap.style.display = 'none';
+        demoType = null;
+        renderDashboard(type);
+        showPage('dashboard');
+      }
+    }
+    nextStep();
+  }
+
+  /* ─── DASHBOARD RENDER ──────────────────────────────────── */
+  function renderDashboard(type) {
+    const d = DEMO_RESULTS[type];
+    const c = d.color;
+    const dotClass = 'dot-' + c;
+
+    // Show results, hide empty
+    document.getElementById('dashEmpty').style.display   = 'none';
+    document.getElementById('dashResults').style.display = 'block';
+
+    /* Score grid */
+    const circ = 2 * Math.PI * 44;
+    const filled = (d.score / 100) * circ;
+    const colorMap = { green: '#059669', yellow: '#d97706', red: '#dc2626' };
+    const hex = colorMap[c];
+
+    document.getElementById('scoreGrid').innerHTML = `
+      <div class="score-main">
+        <div class="score-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="var(--bg3)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="${hex}" stroke-width="8"
+              stroke-dasharray="${filled.toFixed(1)} ${(circ - filled).toFixed(1)}"
+              stroke-linecap="round"
+              style="transform:rotate(-90deg);transform-origin:50px 50px;transition:stroke-dasharray 1s ease"/>
+          </svg>
+          <div class="score-ring-num" style="color:${hex}">${d.score}</div>
+        </div>
+        <div class="score-label">Credibility Score</div>
+      </div>
+      <div class="status-card ${c}">
+        <span class="badge badge-${c}">${d.statusIcon} ${d.status}</span>
+        <div class="status-title">${d.statusDesc}</div>
+        <div class="status-sub">${d.trustRating}</div>
+      </div>
+      <div class="status-card" style="background:var(--bg3)">
+        <div class="score-label">Source Trust</div>
+        <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-top:8px">
+          ${d.domainScore}<span style="font-size:16px;font-weight:400;color:var(--text3)">/100</span>
+        </div>
+        <div class="status-sub">${d.source}</div>
+      </div>
+    `;
+
+    /* Source details */
+    document.getElementById('sourceDetails').innerHTML = `
+      <div class="info-row"><span class="info-label">Origin</span><span class="info-val">${d.source}</span></div>
+      <div class="info-row"><span class="info-label">Domain Trust Score</span><span class="info-val">${d.domainScore}/100</span></div>
+      <div class="info-row"><span class="info-label">Past Reliability</span><span class="info-val" style="max-width:220px;text-align:right">${d.reliability}</span></div>
+    `;
+
+    /* Flags */
+    document.getElementById('flagsList').innerHTML = d.flags.map(f => `
+      <div class="flag-item">
+        <div class="flag-dot ${dotClass}"></div>
+        <span>${f}</span>
+      </div>
+    `).join('');
+
+    /* Cross-refs */
+    document.getElementById('crossRefs').innerHTML = d.refs.map(r => `
+      <div class="crossref-item">
+        <div>
+          <div class="crossref-source">${r.src}</div>
+          <div class="crossref-title">${r.title}</div>
+        </div>
+        <span class="trust-chip">Trust ${r.trust}%</span>
+      </div>
+    `).join('');
+  }
+
+  /* ─── CONTACT FORM ──────────────────────────────────────── */
+  function sendMessage() {
+    document.getElementById('contactForm').style.display    = 'none';
+    document.getElementById('contactSuccess').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
